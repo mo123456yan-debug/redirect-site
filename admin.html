@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>跳转管理后台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Cpath d='M22 42 42 22M28 22h14v14' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="admin-page">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="admin-wrap">
+    <header class="admin-header">
+      <div class="logo logo-purple" aria-hidden="true">↗</div>
+      <div class="header-text">
+        <p class="eyebrow">REDIRECT PORTAL / ADMIN</p>
+        <h1>跳转管理后台</h1>
+        <p class="sub">修改下面的设置，即可改变前台页面要跳转到的目标网站。</p>
+      </div>
+      <a class="btn btn-ghost" href="index.html?nojump=1" target="_blank" rel="noopener">预览前台 ↗</a>
+    </header>
+
+    <div class="admin-grid">
+      <div class="admin-main">
+        <!-- 跳转设置 -->
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>跳转设置</h2>
+            <span class="badge badge-loading" id="configBadge">读取中</span>
+          </div>
+
+          <div class="current-target">
+            <div>
+              <span class="label">当前生效的目标</span>
+              <a id="currentTarget" href="#" target="_blank" rel="noopener noreferrer">—</a>
+            </div>
+            <span class="meta" id="currentMeta"></span>
+          </div>
+
+          <form id="configForm" class="form" autocomplete="off">
+            <div class="field">
+              <label for="fTarget">目标网址 <em>*</em></label>
+              <input id="fTarget" type="url" required placeholder="https://example.com" spellcheck="false">
+              <p class="field-hint">仅支持 http / https，请填写完整地址（包含 https://）。</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="fTitle">页面标题</label>
+                <input id="fTitle" type="text" placeholder="正在为你跳转">
+              </div>
+              <div class="field field-sm">
+                <label for="fDelay">倒计时（秒）</label>
+                <input id="fDelay" type="number" min="0" max="30" step="1" value="3">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fDesc">提示文案</label>
+              <input id="fDesc" type="text" placeholder="页面即将带你前往目标站点，请稍候。">
+            </div>
+
+            <label class="switch-row">
+              <input type="checkbox" id="fEnabled" checked>
+              <span class="switch" aria-hidden="true"></span>
+              <span class="switch-text"><strong>启用自动跳转</strong><small>关闭后前台只显示「跳转已暂停」</small></span>
+            </label>
+          </form>
+        </section>
+
+        <!-- 发布方式 -->
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>发布到 GitHub</h2>
+            <span class="badge badge-muted" id="connBadge">未连接</span>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" type="button" data-tab="api" role="tab">一键发布（推荐）</button>
+            <button class="tab" type="button" data-tab="manual" role="tab">手动复制 / 下载</button>
+          </div>
+
+          <div class="tab-panel" id="panel-api" role="tabpanel">
+            <div class="field-row">
+              <div class="field">
+                <label for="gOwner">GitHub 用户名 / 组织</label>
+                <input id="gOwner" type="text" placeholder="your-name" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="gRepo">仓库名</label>
+                <input id="gRepo" type="text" placeholder="redirect-site" spellcheck="false">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="gBranch">分支</label>
+                <input id="gBranch" type="text" value="main" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="gPath">配置文件路径</label>
+                <input id="gPath" type="text" value="config.json" spellcheck="false">
+              </div>
+            </div>
+            <div class="field">
+              <label for="gToken">Personal Access Token</label>
+              <div class="input-with-btn">
+                <input id="gToken" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" spellcheck="false">
+                <button class="btn btn-mini" type="button" id="toggleToken">显示</button>
+              </div>
+              <p class="field-hint">需要该仓库 <strong>Contents 读写</strong>权限。Token 不会写入仓库文件。</p>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="gRemember">
+              <span>记住以上设置（含 Token，仅保存在本机浏览器；公用电脑请勿勾选）</span>
+            </label>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="btnPublish">保存并发布</button>
+              <button class="btn btn-ghost" type="button" id="btnTest">测试连接 / 重新读取</button>
+            </div>
+          </div>
+
+          <div class="tab-panel is-hidden" id="panel-manual" role="tabpanel">
+            <p class="panel-note">不想用 Token？生成配置内容后，到 GitHub 仓库打开 <code>config.json</code> → 点铅笔编辑 → 粘贴并提交即可。</p>
+            <textarea id="jsonPreview" class="code-box" rows="12" spellcheck="false"></textarea>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="btnGenerate">生成配置内容</button>
+              <button class="btn btn-ghost" type="button" id="btnCopy">复制</button>
+              <button class="btn btn-ghost" type="button" id="btnDownload">下载 config.json</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="admin-side">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>操作日志</h2>
+            <button class="btn btn-mini" type="button" id="btnClearLog">清空</button>
+          </div>
+          <ul class="log" id="log"><li class="log-empty">暂无操作</li></ul>
+        </section>
+
+        <section class="card panel panel-tip">
+          <h2>安全提示</h2>
+          <ul>
+            <li>Token 只存在浏览器，<strong>千万不要</strong>写进任何仓库文件。</li>
+            <li>建议用 fine-grained token，只授权这一个仓库的 Contents 读写。</li>
+            <li>后台页面公开也安全：没有 Token 的人无法修改你的仓库。</li>
+            <li>发布后 GitHub Pages 约需 1–2 分钟重新部署，可强制刷新验证。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="admin-foot">纯静态方案 · GitHub 仓库即后端 · <a href="index.html?nojump=1">返回前台</a></footer>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

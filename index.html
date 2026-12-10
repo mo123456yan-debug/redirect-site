@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>正在跳转…</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M22 42 42 22M28 22h14v14' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="jump-page">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main class="card jump-card">
+    <header class="card-head">
+      <div class="logo" aria-hidden="true">↗</div>
+      <div class="head-text">
+        <p class="eyebrow">REDIRECT PORTAL</p>
+        <h2>跳转中转站</h2>
+      </div>
+      <span class="badge badge-loading" id="statusBadge">读取配置中</span>
+    </header>
+
+    <div class="jump-body">
+      <div class="countdown" id="countdown">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-progress" id="ring" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="countdown-num"><strong id="countNum">3</strong><span>秒</span></div>
+      </div>
+
+      <h1 id="jumpTitle">正在为你跳转…</h1>
+      <p class="jump-desc" id="jumpDesc">页面即将带你前往目标站点，请稍候。</p>
+
+      <a class="target-chip" id="targetChip" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="targetHost">—</span>
+        <span class="ext" aria-hidden="true">↗</span>
+      </a>
+
+      <div class="notice" id="notice" hidden></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="goNow" type="button">立即前往</button>
+        <button class="btn btn-ghost" id="cancelBtn" type="button">取消跳转</button>
+      </div>
+      <p class="hint" id="hint">按 <kbd>Esc</kbd> 可取消自动跳转</p>
+    </div>
+
+    <footer class="card-foot">
+      <span>目标地址由 <code>config.json</code> 控制</span>
+      <a href="admin.html">管理后台 →</a>
+    </footer>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
