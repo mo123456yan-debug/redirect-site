@@ -47,6 +47,12 @@
             </div>
 
             <div class="field">
+              <label for="fProxy">反向代理地址（可选）</label>
+              <input id="fProxy" type="text" placeholder="https://proxy.你的域名.com/?url={url}" spellcheck="false">
+              <p class="field-hint">留空 = 直连目标网址（现状）。填写后前台改走代理：目标站服务端与页内 JS 都识别为 Chrome，微信痕迹被清除，可解决「微信里仍被检测到」的问题。部署方法见 <code>proxy/README.md</code>。</p>
+            </div>
+
+            <div class="field">
               <label for="fTitle">页面标题</label>
               <input id="fTitle" type="text" placeholder="网页内嵌预览">
               <p class="field-hint">显示在前台顶部工具栏。打开方式已强制锁定为内嵌，不可切换为整页跳转。</p>

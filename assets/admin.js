@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     form: $('configForm'),
-    target: $('fTarget'), title: $('fTitle'),
+    target: $('fTarget'), proxy: $('fProxy'), title: $('fTitle'),
     desc: $('fDesc'), enabled: $('fEnabled'),
     configBadge: $('configBadge'), connBadge: $('connBadge'),
     currentTarget: $('currentTarget'), currentMeta: $('currentMeta'),
@@ -63,6 +63,7 @@
     // 前台也不再读取它们，避免出现任何「整页跳转」的开关或残留字段。
     return {
       target: els.target.value.trim(),
+      proxyBase: els.proxy.value.trim(),
       enabled: els.enabled.checked,
       title: els.title.value.trim() || '网页内嵌预览',
       description: els.desc.value.trim() || '下方正在显示由管理后台指定的网页。',
@@ -74,10 +75,19 @@
     if (!safeUrl(cfg.target)) {
       throw new Error('目标网址不合法，请填写完整的 http/https 地址（例如 https://example.com）');
     }
+    if (cfg.proxyBase) {
+      try {
+        var probe = new URL(cfg.proxyBase.replace(/\{url\}/g, 'https://example.com'));
+        if (probe.protocol !== 'http:' && probe.protocol !== 'https:') throw new Error('bad protocol');
+      } catch (e) {
+        throw new Error('反向代理地址不合法：请填完整的 http/https 地址，或留空表示不启用代理');
+      }
+    }
   }
 
   function fillForm(cfg) {
     els.target.value = cfg.target || '';
+    els.proxy.value = cfg.proxyBase || '';
     els.title.value = cfg.title || '';
     els.desc.value = cfg.description || '';
     els.enabled.checked = cfg.enabled !== false;
@@ -90,9 +100,10 @@
     els.currentTarget.textContent = url ? new URL(url).hostname : '未设置';
     els.currentTarget.href = url || '#';
     var t = cfg.updatedAt ? new Date(cfg.updatedAt) : null;
-    els.currentMeta.textContent = (t && !isNaN(t.getTime()))
+    var stamp = (t && !isNaN(t.getTime()))
       ? '更新于 ' + t.toLocaleString('zh-CN')
       : '暂无更新时间';
+    els.currentMeta.textContent = stamp + (cfg.proxyBase ? ' · 走代理' : ' · 直连');
   }
 
   /* ---------- GitHub API ---------- */
