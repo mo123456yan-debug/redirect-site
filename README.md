@@ -3,6 +3,17 @@
 > 需要手把手的逐步操作？请看 [操作指南.md](./操作指南.md)。
 > 需要解决「微信里仍被检测到微信」？请看 [proxy/README.md](./proxy/README.md)。
 
+**当前部署状态（已上线）**
+
+| 项目 | 地址 |
+| --- | --- |
+| 前台 | https://mo123456yan-debug.github.io/redirect-site/ |
+| 后台 | https://mo123456yan-debug.github.io/redirect-site/admin.html |
+| 仓库 | https://github.com/mo123456yan-debug/redirect-site |
+| 反向代理（Altare Edge Function） | https://ua-proxy.go.altare.global/ |
+
+`config.json` 的 `proxyBase` 已填为上述代理地址，第二层 UA 清洗**已启用**：微信里打开时，目标站收到的是 Chrome 请求头，目标页自身也读不到微信对象。
+
 一个**纯静态**的「网页套网页」站点：访客打开你的网址后，目标网页**始终显示在你自己的页面内部**（iframe），顶部保留你的工具栏。
 
 **本版本已强制锁定内嵌**：
@@ -18,7 +29,7 @@
 | 父页面 | `assets/chrome-ua.js` | 本页 JS 读 `navigator.userAgent` / `userAgentData` / `vendor` / `window.chrome` 一律得到 Chrome 131 |
 | 目标页（可选） | `proxy/worker.js` 或 `proxy/server.js` | 代理改写 **HTTP 请求头 UA** + 注入脚本清洗目标页自己的 `navigator` 与微信注入对象 |
 
-第二层默认**不启用**（`proxyBase` 留空 = 直连），需要额外部署一个服务端。
+第二层**已启用**：`proxyBase` 填的是已部署的 Altare Edge Function 地址（见上方部署状态）；留空才会退回纯静态直连。
 
 ```
 访客打开 index.html
@@ -26,8 +37,8 @@
       ↓ 读取
   config.json  ←── 后台 admin.html 通过 GitHub API 改写
       ↓
-  ├─ proxyBase 为空：iframe 直连目标网址（纯静态）
-  └─ proxyBase 有值：iframe 走反向代理 → 代理用 Chrome UA 取回页面 → 注入清洗脚本
+  ├─ proxyBase 为空：iframe 直连目标网址（纯静态，当前未使用）
+  └─ proxyBase 有值：iframe 走反向代理 → 代理用 Chrome UA 取回页面 → 注入清洗脚本 ← 当前
       ↓
   目标网页内嵌显示（锁死，无法跳出）
 ```
@@ -137,7 +148,7 @@ git push -u origin main
 ```json
 {
   "target": "https://ad.muawink.cc/index.php/mall/205",
-  "proxyBase": "",
+  "proxyBase": "https://ua-proxy.go.altare.global/",
   "enabled": true,
   "title": "网页内嵌预览",
   "description": "下方正在显示由管理后台指定的网页。",
@@ -148,7 +159,7 @@ git push -u origin main
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `target` | string | **目标网址**，必须 `http://` / `https://`；其他协议会被拒绝 |
-| `proxyBase` | string | **反向代理地址**，留空 = 直连（现状）；填写后走代理，见 [proxy/README.md](./proxy/README.md)。支持 `?url={url}` 占位符 |
+| `proxyBase` | string | **反向代理地址**，当前为 `https://ua-proxy.go.altare.global/`（已启用）；留空 = 直连，见 [proxy/README.md](./proxy/README.md)。支持 `?url={url}` 占位符 |
 | `enabled` | boolean | `false` 时前台显示「显示已暂停」，不加载 iframe |
 | `title` | string | 顶部工具栏标题 |
 | `description` | string | 备用说明文案 |
