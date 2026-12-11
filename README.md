@@ -7,12 +7,16 @@
 
 | 项目 | 地址 |
 | --- | --- |
-| 前台 | https://mo123456yan-debug.github.io/redirect-site/ |
-| 后台 | https://mo123456yan-debug.github.io/redirect-site/admin.html |
+| 前台（GitHub Pages） | https://mo123456yan-debug.github.io/redirect-site/ |
+| 后台（GitHub Pages） | https://mo123456yan-debug.github.io/redirect-site/admin.html |
+| **前台（Altare，推荐在微信里用）** | **https://embed-site.go.altare.global/** |
+| 后台（Altare） | https://embed-site.go.altare.global/admin.html |
 | 仓库 | https://github.com/mo123456yan-debug/redirect-site |
 | 反向代理（Altare Edge Function） | https://ua-proxy.go.altare.global/ |
 
 `config.json` 的 `proxyBase` 已填为上述代理地址，第二层 UA 清洗**已启用**：微信里打开时，目标站收到的是 Chrome 请求头，目标页自身也读不到微信对象。
+
+两个站点**共用同一份配置**：Altare 站点的 `/config.json` 实时从 GitHub 仓库同步，所以后台改一次，两边同时生效。整站与代理都跑在 Altare Edge Functions（免费额度、免 GitHub 授权），代码见 `embed-site/index.ts`，重新部署用 `deploy_embed_function.py`。
 
 一个**纯静态**的「网页套网页」站点：访客打开你的网址后，目标网页**始终显示在你自己的页面内部**（iframe），顶部保留你的工具栏。
 
