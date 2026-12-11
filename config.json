@@ -1,9 +1,7 @@
 {
   "target": "https://ad.muawink.cc/index.php/mall/205",
-  "mode": "embed",
   "enabled": true,
-  "delay": 3,
   "title": "网页内嵌预览",
   "description": "下方正在显示由管理后台指定的网页。",
-  "updatedAt": "2026-12-11T03:40:00.000Z"
+  "updatedAt": "2026-12-11T03:58:00.000Z"
 }
