@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>跳转管理后台</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Cpath d='M22 42 42 22M28 22h14v14' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <title>网页内嵌管理后台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Crect x='16' y='16' width='32' height='32' rx='6' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M16 27h32' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="admin-page">
@@ -13,21 +13,21 @@
 
   <div class="admin-wrap">
     <header class="admin-header">
-      <div class="logo logo-purple" aria-hidden="true">↗</div>
+      <div class="logo logo-purple" aria-hidden="true">▣</div>
       <div class="header-text">
-        <p class="eyebrow">REDIRECT PORTAL / ADMIN</p>
-        <h1>跳转管理后台</h1>
-        <p class="sub">修改下面的设置，即可改变前台页面要跳转到的目标网站。</p>
+        <p class="eyebrow">EMBED PORTAL / ADMIN</p>
+        <h1>网页内嵌管理后台</h1>
+        <p class="sub">修改下面的设置，即可改变前台页面里显示的目标网站。</p>
       </div>
-      <a class="btn btn-ghost" href="index.html?nojump=1" target="_blank" rel="noopener">预览前台 ↗</a>
+      <a class="btn btn-ghost" href="index.html?mode=embed" target="_blank" rel="noopener">预览前台 ↗</a>
     </header>
 
     <div class="admin-grid">
       <div class="admin-main">
-        <!-- 跳转设置 -->
+        <!-- 显示设置 -->
         <section class="card panel">
           <div class="panel-head">
-            <h2>跳转设置</h2>
+            <h2>显示设置</h2>
             <span class="badge badge-loading" id="configBadge">读取中</span>
           </div>
 
@@ -46,26 +46,36 @@
               <p class="field-hint">仅支持 http / https，请填写完整地址（包含 https://）。</p>
             </div>
 
+            <div class="field">
+              <label for="fMode">打开方式</label>
+              <select id="fMode">
+                <option value="embed">页面内嵌（在自己的网页里显示目标网页）</option>
+                <option value="redirect">整页跳转（倒计时后整个页面跳走）</option>
+              </select>
+              <p class="field-hint">部分网站（GitHub、百度、微信等）禁止被嵌入，内嵌会显示空白，此时请改用「整页跳转」或让访客点「新窗口打开」。</p>
+            </div>
+
             <div class="field-row">
               <div class="field">
                 <label for="fTitle">页面标题</label>
-                <input id="fTitle" type="text" placeholder="正在为你跳转">
+                <input id="fTitle" type="text" placeholder="网页内嵌预览">
               </div>
               <div class="field field-sm">
                 <label for="fDelay">倒计时（秒）</label>
                 <input id="fDelay" type="number" min="0" max="30" step="1" value="3">
+                <p class="field-hint">仅「整页跳转」模式生效。</p>
               </div>
             </div>
 
             <div class="field">
               <label for="fDesc">提示文案</label>
-              <input id="fDesc" type="text" placeholder="页面即将带你前往目标站点，请稍候。">
+              <input id="fDesc" type="text" placeholder="下方正在显示由管理后台指定的网页。">
             </div>
 
             <label class="switch-row">
               <input type="checkbox" id="fEnabled" checked>
               <span class="switch" aria-hidden="true"></span>
-              <span class="switch-text"><strong>启用自动跳转</strong><small>关闭后前台只显示「跳转已暂停」</small></span>
+              <span class="switch-text"><strong>启用目标网页显示</strong><small>关闭后前台只显示「显示已暂停」占位页</small></span>
             </label>
           </form>
         </section>
@@ -143,8 +153,11 @@
         </section>
 
         <section class="card panel panel-tip">
-          <h2>安全提示</h2>
+          <h2>使用须知</h2>
           <ul>
+            <li><strong>嵌入限制</strong>：很多网站禁止被 iframe 内嵌，会显示空白或「拒绝连接」，这是对方的安全策略，无法绕过。</li>
+            <li>遇到不能嵌的网址，把「打开方式」改成<strong>整页跳转</strong>，或让访客点前台的「新窗口打开」。</li>
+            <li>可嵌入的常见例子：<code>example.com</code>、自己部署的静态页、部分文档站。</li>
             <li>Token 只存在浏览器，<strong>千万不要</strong>写进任何仓库文件。</li>
             <li>建议用 fine-grained token，只授权这一个仓库的 Contents 读写。</li>
             <li>后台页面公开也安全：没有 Token 的人无法修改你的仓库。</li>
@@ -154,7 +167,7 @@
       </aside>
     </div>
 
-    <footer class="admin-foot">纯静态方案 · GitHub 仓库即后端 · <a href="index.html?nojump=1">返回前台</a></footer>
+    <footer class="admin-foot">纯静态方案 · GitHub 仓库即后端 · <a href="index.html?mode=embed">返回前台</a></footer>
   </div>
 
   <div class="toast" id="toast" hidden></div>

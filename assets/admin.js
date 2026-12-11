@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     form: $('configForm'),
-    target: $('fTarget'), title: $('fTitle'), delay: $('fDelay'),
+    target: $('fTarget'), title: $('fTitle'), delay: $('fDelay'), mode: $('fMode'),
     desc: $('fDesc'), enabled: $('fEnabled'),
     configBadge: $('configBadge'), connBadge: $('connBadge'),
     currentTarget: $('currentTarget'), currentMeta: $('currentMeta'),
@@ -63,10 +63,11 @@
     if (!isFinite(delay) || delay < 0) delay = 3;
     return {
       target: els.target.value.trim(),
+      mode: els.mode.value === 'redirect' ? 'redirect' : 'embed',
       enabled: els.enabled.checked,
       delay: Math.min(30, Math.floor(delay)),
-      title: els.title.value.trim() || '正在为你跳转',
-      description: els.desc.value.trim() || '页面即将带你前往目标站点，请稍候。',
+      title: els.title.value.trim() || '网页内嵌预览',
+      description: els.desc.value.trim() || '下方正在显示由管理后台指定的网页。',
       updatedAt: new Date().toISOString()
     };
   }
@@ -79,6 +80,7 @@
 
   function fillForm(cfg) {
     els.target.value = cfg.target || '';
+    els.mode.value = cfg.mode === 'redirect' ? 'redirect' : 'embed';
     els.title.value = cfg.title || '';
     els.desc.value = cfg.description || '';
     els.delay.value = (typeof cfg.delay === 'number') ? cfg.delay : 3;
@@ -184,7 +186,7 @@
       setBusy(true, '提交更改…');
       var host = new URL(cfg.target).hostname;
       var body = {
-        message: 'chore(redirect): update target to ' + host,
+        message: 'chore(portal): ' + (cfg.mode === 'redirect' ? 'redirect to ' : 'embed ') + host,
         content: encodeUtf8Base64(buildJson(cfg)),
         sha: remote.sha,
         branch: s.branch
@@ -195,7 +197,7 @@
       renderCurrent(cfg);
       els.jsonPreview.value = buildJson(cfg);
       saveSettings();
-      log('已发布：目标改为 ' + cfg.target, 'ok');
+      log('已发布：' + (cfg.mode === 'redirect' ? '整页跳转到 ' : '页面内嵌 ') + cfg.target, 'ok');
       toast('发布成功！GitHub Pages 约 1–2 分钟后生效。', 'ok');
     } catch (e) {
       log('发布失败：' + e.message, 'error');
@@ -341,9 +343,9 @@
     els.toggleToken.textContent = isPwd ? '隐藏' : '显示';
   });
 
-  els.form.addEventListener('input', function () {
-    setBadge(els.configBadge, '有未发布的修改', 'warn');
-  });
+  function markDirty() { setBadge(els.configBadge, '有未发布的修改', 'warn'); }
+  els.form.addEventListener('input', markDirty);
+  els.form.addEventListener('change', markDirty);
 
   els.btnPublish.addEventListener('click', publish);
   els.btnTest.addEventListener('click', testConnection);
