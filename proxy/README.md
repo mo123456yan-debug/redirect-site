@@ -12,7 +12,17 @@
 
 **只有服务端反向代理能解决**：浏览器改为请求你的代理，代理用 Chrome UA 取回目标页，并在返回的 HTML 最前面注入脚本，把目标页自己的 `navigator` 和微信注入对象一并清洗。这样服务端和页内 JS 两处都只看到 Chrome。
 
-> 这是「加一层服务端」的方案，GitHub Pages 纯静态托管跑不了。请按下面任选一种部署。
+> **本站已部署完成（无需再部署）**
+
+| 项目 | 值 |
+| --- | --- |
+| 平台 | Altare Edge Functions（免费额度） |
+| 函数地址 | https://ua-proxy.go.altare.global/ |
+| 代码来源 | `worker.js` 经 `altr functions deploy ua-proxy ./deploy-altare --main index.ts` 部署（版本 2） |
+| 接入方式 | `redirect-site/config.json` 的 `proxyBase` = `https://ua-proxy.go.altare.global/` |
+| 健康检查 | `curl https://ua-proxy.go.altare.global/health` → `ok` |
+
+下面是**备用 / 迁移**用的自建方案。GitHub Pages 纯静态托管跑不了服务端，换平台时再按下面任选一种部署。
 
 ---
 
@@ -61,7 +71,7 @@ server {
 }
 ```
 
-**最终代理地址**：`https://proxy.你的域名.com/`
+**最终代理地址**：`https://ua-proxy.go.altare.global/`
 
 ---
 
@@ -83,7 +93,7 @@ server {
 ```json
 {
   "target": "https://ad.muawink.cc/index.php/mall/205",
-  "proxyBase": "https://proxy.你的域名.com/",
+  "proxyBase": "https://ua-proxy.go.altare.global/",
   "enabled": true,
   "title": "网页内嵌预览",
   "description": "下方正在显示由管理后台指定的网页。",
@@ -97,10 +107,10 @@ server {
 
 | 写法 | 最终生成的 iframe 地址 |
 | --- | --- |
-| `https://proxy.你的域名.com/` | `https://proxy.你的域名.com/?url=<编码后的目标网址>` |
-| `https://proxy.你的域名.com/p?url={url}` | 把 `{url}` 替换为编码后的目标网址 |
+| `https://ua-proxy.go.altare.global/` | `https://ua-proxy.go.altare.global/?url=<编码后的目标网址>` |
+| `https://ua-proxy.go.altare.global/p?url={url}` | 把 `{url}` 替换为编码后的目标网址 |
 
-> **留空 = 不启用**，前台直连目标网址，行为与之前完全一致。所以没部署代理时不会把站点弄坏。
+> **留空 = 不启用**，前台直连目标网址，行为与之前完全一致。所以没部署代理时不会把站点弄坏。**当前 `proxyBase` 已填好，代理处于启用状态。**
 
 前台徽章会从「已锁定内嵌」变成「已锁定内嵌 · 代理」，方便确认是否生效。
 
@@ -116,7 +126,7 @@ server {
 3. 用 curl 直接看代理返回的 HTML：
 
 ```bash
-curl -s "https://proxy.你的域名.com/?url=https%3A%2F%2Fad.muawink.cc%2Findex.php%2Fmall%2F205" | head -c 600
+curl -s "https://ua-proxy.go.altare.global/?url=https%3A%2F%2Fad.muawink.cc%2Findex.php%2Fmall%2F205" | head -c 600
 ```
 
 应在 `<head>` 之后立刻看到注入的清洗脚本，且响应头里**没有** `X-Frame-Options` / `Content-Security-Policy`。
